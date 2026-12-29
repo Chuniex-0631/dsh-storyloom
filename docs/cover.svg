@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="370" viewBox="0 0 1280 370" role="img" aria-labelledby="title description">
+  <title id="title">织幕 · Storyloom</title>
+  <desc id="description">暮色中的邮局、灯塔和漂浮在海面上的信。DeepSeek Harness 角色扮演插件。</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" x2="1" y1=".1" y2=".5"><stop stop-color="#081f2d"/><stop offset=".5" stop-color="#0b3140"/><stop offset="1" stop-color="#196159"/></linearGradient>
+    <linearGradient id="sea" x2=".95" y2="0"><stop stop-color="#091f2c"/><stop offset="1" stop-color="#116160"/></linearGradient>
+    <linearGradient id="beam"><stop stop-color="#ffe7a4" stop-opacity="0"/><stop offset="1" stop-color="#ffdc96" stop-opacity=".47"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ffe9ab" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9ab" stop-opacity="0"/></radialGradient>
+    <clipPath id="frame"><rect width="1280" height="370" rx="24"/></clipPath>
+    <g id="star"><path d="M0 -7L1.7 -1.7L7 0L1.7 1.7L0 7L-1.7 1.7L-7 0L-1.7 -1.7Z" fill="#ffddab"/></g>
+    <g id="letter">
+      <path d="M-50 -28H50V28H-50Z" fill="#f3d9ac" stroke="#f8eaca" stroke-width="2"/>
+      <path d="M-50 28L-9 -4H9L50 28" fill="#f9edcf" stroke="#c69567" stroke-width="1.5"/>
+      <path d="M-50 -28L0 9L50 -28" fill="#fff3d4" stroke="#c69567" stroke-width="1.5"/>
+      <circle cy="6" r="9" fill="#ae5949"/><path d="M0 0L2 4 6 6 2 8 0 12 -2 8 -6 6 -2 4Z" fill="#ffdf91"/>
+    </g>
+    <g id="pine" fill="#0b343a"><path d="M0 0L-8 22H-4L-13 37H-7L-17 55H-3V66H3V55H17L7 37H13L4 22H8Z"/></g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path d="M0 0H1280V370H0Z" fill="url(#sky)"/>
+    <g fill="#e1fff0" opacity=".8">
+      <circle cx="595" cy="84" r="1.6"/><circle cx="640" cy="194" r="2"/><circle cx="755" cy="126" r="1.5"/>
+      <circle cx="678" cy="45" r="1.3"/><circle cx="974" cy="46" r="2"/><circle cx="1104" cy="91" r="1.2"/>
+      <circle cx="1219" cy="68" r="2"/><circle cx="1160" cy="129" r="1.6"/><circle cx="738" cy="56" r="1.7"/>
+    </g>
+    <use href="#star" x="662" y="120"/><use href="#star" x="805" y="49"/><use href="#star" x="1172" y="47"/>
+    <circle cx="909" cy="131" r="127" fill="url(#glow)" opacity=".42"/>
+    <circle cx="909" cy="131" r="76" fill="#ffe5ab"/>
+    <g stroke="#0c3741" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M858 128q10 -4 17 4q4 -10 15 -10M905 144q6 -3 13 3q4 -9 13 -10M890 106q6 -1 9 2q2 -5 8 -7"/>
+    </g>
+    <path d="M540 248L620 221L701 231L787 187L822 201L909 178L978 187L1007 174L1056 197L1130 156L1208 164L1280 129V270H540Z" fill="#26726d"/>
+    <path d="M627 239L712 220L771 226L809 212L850 218L989 188L1078 212L1280 155V276L627 268Z" fill="#1a5254"/>
+    <path d="M576 248H1280V370H0V331Q309 352 576 248Z" fill="url(#sea)"/>
+    <path d="M556 261Q763 236 949 263T1310 230M703 343Q831 308 987 328T1320 309M629 364Q749 334 949 353T1288 331" fill="none" stroke="#55a39a" stroke-width="1.4" opacity=".6"/>
+    <path d="M887 251h51m-77 8h90m-62 7h34m-64 8h48m-13 9h52m-77 14h30m-2 10h38m-65 19h24" stroke="#f2d599" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <path d="M1092 104L606 71V167L1092 118Z" fill="url(#beam)"/>
+    <g>
+      <path d="M1069 219L1079 110H1109L1120 219Z" fill="#ffefcd"/>
+      <path d="M1097 110H1109L1120 219H1101Z" fill="#bc9979"/>
+      <path d="M1075 149L1112 128L1114 145L1073 166ZM1071 190L1116 168L1118 185L1070 208Z" fill="#ad5946"/>
+      <path d="M1069 117H1119V123H1069ZM1077 96H1111V117H1077Z" fill="#142e33"/>
+      <path d="M1080 99H1092V115H1080ZM1096 99H1108V115H1096Z" fill="#ffda7c"/>
+      <path d="M1070 96L1094 78L1118 96Z" fill="#11353d"/>
+      <path d="M1094 78V67" stroke="#142e33" stroke-width="3"/>
+      <circle cx="1094" cy="107" r="47" fill="url(#glow)"/>
+    </g>
+    <use href="#pine" x="1212" y="155"/><use href="#pine" x="1243" y="139"/><use href="#pine" x="1265" y="162"/>
+    <path d="M1127 195L1159 170L1200 194V223H1127Z" fill="#edc898"/>
+    <path d="M1120 196L1158 162L1208 195H1188L1159 176L1134 196Z" fill="#0a3036"/>
+    <path d="M1142 200H1156V222H1142ZM1169 197H1187V211H1169Z" fill="#925646"/>
+    <path d="M1171 199H1185V209H1171Z" fill="#ffe596"/>
+    <path d="M928 251L1002 223L1052 207L1089 210L1155 215L1230 203L1280 191V278L1184 265L1126 275L1001 251Z" fill="#0b343a"/>
+    <path d="M520 296Q649 311 724 236C776 185 669 175 689 224C724 310 816 347 907 302" stroke="#eac184" stroke-width="2" fill="none" stroke-dasharray="4 8" stroke-linecap="round"/>
+    <use href="#letter" transform="translate(785 257) rotate(-17) scale(1.05)"/>
+    <g font-family="Inter, 'DejaVu Sans', Arial, sans-serif">
+      <text x="74" y="79" font-size="16" letter-spacing="4.3" fill="#8ad6be" font-weight="bold">DEEPSEEK HARNESS PLUGIN</text>
+      <text x="66" y="181" font-family="Georgia, 'DejaVu Serif', serif" font-size="94" fill="#fff2d6" letter-spacing="-4">Storyloom</text>
+      <text x="75" y="243" font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="29" fill="#f7eedc" letter-spacing="2">织幕 · 在对话里展开角色的故事</text>
+      <path d="M76 282H133" stroke="#f6c885" stroke-width="3"/>
+      <text x="75" y="320" font-size="16" letter-spacing="2.8" fill="#a2cbbf">CHARACTER CARDS   /   LORE   /   SAVES</text>
+    </g>
+  </g>
+</svg>

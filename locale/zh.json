@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "织幕 · Storyloom",
+    "description": "用 SillyTavern 角色卡开启独立剧情会话，按卡建档，保留状态与剧情检查点。",
+    "detail": "docs/DETAIL.md"
+  }
+}

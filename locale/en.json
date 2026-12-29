@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Storyloom",
+    "description": "Play SillyTavern cards with per-session stories, character setup, lore, checkpoints and portable saves.",
+    "detail": "docs/DETAIL.md"
+  }
+}

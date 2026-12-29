@@ -1,0 +1,70 @@
+{
+  "name": "dsh-storyloom",
+  "version": "1.0.0",
+  "description": "织幕 · A session-scoped SillyTavern character card and roleplay plugin for DeepSeek Harness (DSH).",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs",
+    "examples",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": ">=0.4.0-rc.2 <0.5.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node --check index.js && node --check client.js && npm test && npm pack --dry-run"
+  },
+  "dependencies": {
+    "zod": "4.6.6"
+  },
+  "license": "UNLICENSED",
+  "author": "Chuniex-0631",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Chuniex-0631/dsh-storyloom.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Chuniex-0631/dsh-storyloom/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "sillytavern",
+    "character-card",
+    "roleplay",
+    "lorebook"
+  ]
+}
