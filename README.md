@@ -6,12 +6,13 @@
 <p align="center"><strong>在 DeepSeek Harness 的对话中读卡、建档、扮演和续玩。</strong></p>
 <p align="center">
   <img alt="DSH Web" src="https://img.shields.io/badge/DSH_Web-0.4.0--rc.2-154754?style=flat-square">
-  <img alt="Storyloom 1.0.0" src="https://img.shields.io/badge/Storyloom-1.0.0-1c7669?style=flat-square">
+  <a href="https://github.com/Chuniex-0631/dsh-storyloom/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Chuniex-0631/dsh-storyloom?label=Storyloom&amp;color=1c7669&amp;style=flat-square"></a>
+  <a href="https://github.com/Chuniex-0631/dsh-storyloom/actions/workflows/check.yml"><img alt="GitHub Actions" src="https://img.shields.io/github/actions/workflow/status/Chuniex-0631/dsh-storyloom/check.yml?branch=main&amp;label=Tests&amp;style=flat-square"></a>
   <img alt="Cards" src="https://img.shields.io/badge/Cards-JSON_%C2%B7_PNG_%C2%B7_CHARX-bc7440?style=flat-square">
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-24.22.3%2B-345568?style=flat-square">
 </p>
 <p align="center">
-  <a href="#安装">安装</a> · <a href="#第一局">第一局</a> · <a href="#命令">命令</a> · <a href="docs/FORMATS.md">格式与边界</a> · <a href="docs/DEVELOPMENT.md">开发与验证</a> · <a href="CHANGELOG.md">更新记录</a>
+  <a href="https://github.com/Chuniex-0631/dsh-storyloom/releases/latest">下载插件</a> · <a href="#安装">安装</a> · <a href="#第一局">第一局</a> · <a href="#命令">命令</a> · <a href="docs/FORMATS.md">格式与边界</a> · <a href="docs/DEVELOPMENT.md">开发与验证</a> · <a href="CHANGELOG.md">更新记录</a>
 </p>
 
 > 铜铃响过两声。岑汐用手肘挡住风，把一个干燥的信封推到灯下。
@@ -26,19 +27,21 @@
 
 需要已安装的 [DeepSeek Harness](https://github.com/deepseek-ai/DeepSeek-Harness)、可用的模型和 pnpm。实测组合为 **DSH 0.4.0-rc.2 / Node.js 24.24.0 / pnpm 11.25.0**。先在终端运行 `dsh --version` 确认宿主版本。
 
-### 从 GitHub 安装
+### 安装正式版
 
-```sh
-dsh plugin --profile web add github:Chuniex-0631/dsh-storyloom
-dsh web
-```
-
-### 从安装包安装
-
-下载 [GitHub Releases](https://github.com/Chuniex-0631/dsh-storyloom/releases) 中的 `dsh-storyloom-1.0.0.tgz`，进入下载目录后执行以下命令。
+下载 [dsh-storyloom-1.0.0.tgz](https://github.com/Chuniex-0631/dsh-storyloom/releases/download/v1.0.0/dsh-storyloom-1.0.0.tgz)，保持压缩包原样，进入下载目录后执行以下命令。[发布说明和校验文件](https://github.com/Chuniex-0631/dsh-storyloom/releases/tag/v1.0.0)可在 GitHub 查阅。
 
 ```sh
 dsh plugin --profile web add ./dsh-storyloom-1.0.0.tgz
+dsh web
+```
+
+### 从 GitHub 安装开发版
+
+已安装 Git 且可通过 HTTPS 访问 GitHub 时，也可直接从默认分支安装。
+
+```sh
+dsh plugin --profile web add github:Chuniex-0631/dsh-storyloom
 dsh web
 ```
 

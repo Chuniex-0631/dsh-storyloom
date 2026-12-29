@@ -33,6 +33,15 @@ jobs:
           npm install --prefix .local/host --ignore-scripts --no-audit --no-fund @deepseek-ai/dsh@0.4.0-rc.2
           npm pack --silent
           node scripts/verify-host.mjs
+      - name: Check GitHub installation at the public commit
+        if: github.event_name == 'push' && github.repository == 'Chuniex-0631/dsh-storyloom'
+        env:
+          DSH_HOME: ${{ runner.temp }}/storyloom-git
+        run: |
+          bin=".local/host/node_modules/.bin/dsh"
+          "$bin" plugin --profile web add "github:$GITHUB_REPOSITORY#$GITHUB_SHA"
+          "$bin" --profile web --dump-config > "$RUNNER_TEMP/composed.yml"
+          grep -F 'name: dsh-storyloom' "$RUNNER_TEMP/composed.yml"
 
   publish:
     needs: verify
