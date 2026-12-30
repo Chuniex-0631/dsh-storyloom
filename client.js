@@ -81,7 +81,10 @@ window.__ModuleLoader__.load({
         btn('织幕' + (active ? ' · ' + stage : ' · Storyloom') + (open ? '  ▴' : '  ▾'),
           () => { expand(!open); confirm(false) }, false, { 'aria-expanded': open }),
         active && panel && !open && h('span', { style: { overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis',
-          flex: '1 1 100px' }, title: panel }, (state.stale ? '前次 · ' : '') + panel),
+          flex: '1 1 100px' }, title: panel }, (state.stale ? '待补 · 前次 · ' : '') + panel),
+        active && state.stale && !panel && !open && h('span', null, '状态待补'),
+        active && !open && state.canAcceptOpening && btn('确认已开场', () => run('accept-opening'), true,
+          { title: '仅在待判定的回复确已开始剧情时点击，不重新生成' }),
         active && !open && btn(state.paused ? '恢复' : '暂停', () => run(state.paused ? 'resume' : 'pause')),
         busy && h('span', null, '处理中…')),
       open && h('div', { style: { paddingTop: 7 } },
@@ -96,15 +99,18 @@ window.__ModuleLoader__.load({
             h('div', { style: row },
               btn(state.paused ? '恢复' : '暂停', () => run(state.paused ? 'resume' : 'pause'), true),
               btn('详情', () => run('status')),
+              state.canAcceptOpening && btn('确认已开场', () => run('accept-opening'), true,
+                { title: '仅在待判定的回复确已开始剧情时点击，不重新生成' }),
               state.phase === 'play' && btn('导出进度', () => run('save')),
               confirming ? btn('确认退出本局', () => run('off')) : btn('退出', () => confirm(true)),
               confirming && btn('取消', () => confirm(false)),
               h('small', null, state.merged ? '记忆 · 第 ' + state.merged + ' 回合' : '尚无检查点')),
-            state.stale && h('small', null, '上一答缺少标准状态栏，展示最近一次有效状态。'),
+            state.canAcceptOpening && h('small', null, '若刚才确已开始剧情，点击确认；若仍在问设定，直接回答即可。'),
+            state.stale && h('small', null, panel ? '状态待补 · 展示最近一次有效状态。' : '状态待补 · 尚无有效状态栏。'),
             panel && h('div', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 130,
               overflowY: 'auto', marginTop: 5 } }, panel),
             h('small', { style: { opacity: 0.8 } }, confirming ? '退出前建议导出，历史仍保留。' :
-              '行首 OOC：调整设定，IC：回到剧情。/loom note 可固定关键事实。'))),
+              '行首 OOC：出戏，IC：回到剧情。持久调整使用 OOC：修订：内容；/loom note 固定事实。'))),
       feedback && h('div', { role: 'status', style: { overflowWrap: 'anywhere' } }, feedback))
     }
 

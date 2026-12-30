@@ -13,7 +13,8 @@ const bin = join(root, 'dsh/lib/bin.js')
 const llm = pathToFileURL(join(root, 'dsh-llm/lib/index.js')).href
 const home = mkdtempSync(join(tmpdir(), 'storyloom-host-'))
 const env = { ...process.env, DSH_HOME: home }
-const pack = resolve(process.argv[2] ?? 'dsh-storyloom-1.0.0.tgz')
+const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
+const pack = resolve(process.argv[2] ?? 'dsh-storyloom-' + version + '.tgz')
 let child
 try {
   assert.ok(existsSync(bin), 'Install the DSH test host first (docs/DEVELOPMENT.md)')
@@ -36,7 +37,7 @@ try {
   for (let i = 0; i < 400 && child.exitCode === null && !existsSync(result); i++) await wait(100)
   assert.ok(existsSync(result), 'DSH probe failed\n' + log.replace(/token=[^\s]+/g, 'token=***'))
   const status = JSON.parse(readFileSync(result, 'utf8'))
-  assert.ok(status.ok, status.error)
+  assert.ok(status.ok, status.error + '\n' + log.replace(/token=[^\s]+/g, 'token=***'))
   console.log('Storyloom • packaged host test passed with ' + status.calls + ' offline turns.')
 } finally {
   if (child && child.exitCode === null && !child.signalCode) {

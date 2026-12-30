@@ -9,7 +9,7 @@ export const inject = ['agents', 'commands', 'systemPrompt', 'llm', 'tools']
 
 export function apply(ctx) {
   const calls = []
-  const replies = ['OOC：请填写称呼与来意。', 'OOC：已确认。\n\n---\n\n信封滑到灯下。\n\n**状态栏**\n黄昏 · 柜台',
+  const replies = ['OOC：请填写称呼与来意。', 'OOC：称呼已确认。\nIC：信封滑到灯下。',
     'OOC：知道了。', '“邮戳有个小缺口。”\n\n**状态栏**\n黄昏 · 邮局']
   class Offline extends LlmAdapter {
     async *stream(options) {
@@ -40,24 +40,33 @@ export function apply(ctx) {
       for (let i = 0; i < 100 && (calls.length < n || handle.agent.status !== 'idle'); i++) await wait(35)
       assert.equal(calls.length, n, 'wrong number of model calls')
     }
+    for (let i = 0; i < 100 && !ctx.commands.find(handle.agent, 'loom'); i++) await wait(100)
+    assert.ok(ctx.commands.find(handle.agent, 'loom'), 'Storyloom did not register its command')
     await command('demo')
     await drive(1)
     assert.ok(calls[0].includes('STORYLOOM_DATA') && calls[0].includes('岑汐'))
     assert.ok(guard())
     await drive(2, '叫我小林，来寄信。')
-    assert.match(await command('status'), /第 1 回合/)
-    await drive(3, 'OOC：印章这词先别用。')
+    assert.match(await command('status'), /第 1 回合[\s\S]*状态待补/)
+    await command('note 信封尚未拆开')
+    await drive(3, 'OOC：印章是什么意思？')
     assert.match(await command('status'), /第 1 回合/)
     assert.ok(!calls[2].includes('原模'))
     await drive(4, '我检查印章。')
     assert.ok(calls[3].includes('原模'), 'current-turn world book match is missing')
-    assert.match(await command('status'), /第 2 回合/)
+    const second = await command('status')
+    assert.match(second, /第 2 回合/)
+    assert.doesNotMatch(second, /状态待补/)
+    assert.match(second, /已固定 1 项 · OOC 修订 0 项/)
     await command('pause')
     await handle.dispose()
     handle = await ctx.agents.resume({ resumeSessionId: sessionId, agentOptions })
     assert.match(await command('status'), /已暂停 · 第 2 回合/)
     await command('resume')
-    assert.match(await command('save'), /"save_version": 2/)
+    const saved = await command('save')
+    assert.match(saved, /"save_version": 2/)
+    assert.match(saved, /"fixed_facts": \[\s*"信封尚未拆开"/)
+    assert.match(saved, /"ooc_adjustments": \[\]/)
     await command('off')
     assert.equal(guard(), undefined)
     await handle.dispose()

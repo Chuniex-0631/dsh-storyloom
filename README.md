@@ -27,12 +27,16 @@
 
 需要已安装的 [DeepSeek Harness](https://github.com/deepseek-ai/DeepSeek-Harness)、可用的模型和 pnpm。实测组合为 **DSH 0.4.0-rc.2 / Node.js 24.24.0 / pnpm 11.25.0**。先在终端运行 `dsh --version` 确认宿主版本。
 
-### 安装正式版
+### Windows 桌面端
 
-下载 [dsh-storyloom-1.0.0.tgz](https://github.com/Chuniex-0631/dsh-storyloom/releases/download/v1.0.0/dsh-storyloom-1.0.0.tgz)，保持压缩包原样，进入下载目录后执行以下命令。[发布说明和校验文件](https://github.com/Chuniex-0631/dsh-storyloom/releases/tag/v1.0.0)可在 GitHub 查阅。
+桌面端使用独立的 desktop profile。推荐在 DSH Desktop 的插件页添加发行版 tgz 的本地绝对路径，启用后重启。**本版已通过实际 Web 宿主验证，Windows 桌面实机待验收。** 详细安装、升级和验收步骤见 [Windows 桌面端指南](docs/WINDOWS.md)。
+
+### Web 安装正式版
+
+下载 [dsh-storyloom-1.0.1.tgz](https://github.com/Chuniex-0631/dsh-storyloom/releases/download/v1.0.1/dsh-storyloom-1.0.1.tgz)，保持压缩包原样，进入下载目录后执行以下命令。[发布说明和校验文件](https://github.com/Chuniex-0631/dsh-storyloom/releases/tag/v1.0.1)可在 GitHub 查阅。
 
 ```sh
-dsh plugin --profile web add ./dsh-storyloom-1.0.0.tgz
+dsh plugin --profile web add ./dsh-storyloom-1.0.1.tgz
 dsh web
 ```
 
@@ -55,7 +59,7 @@ dsh web
 4. **随时调整。** 纯出戏消息不结算。需要一边修改一边行动时，把两部分分行写清楚。
 
 ```text
-OOC：对白短一些，不要替我做决定。
+OOC：偏好：对白短一些，不要替我做决定。
 IC：我把信封翻过来，看背面有没有落款。
 ```
 
@@ -65,9 +69,9 @@ IC：我把信封翻过来，看背面有没有落款。
 
 ### 状态与记忆
 
-每个剧情回复的结尾保留一个 Markdown 状态栏。织幕把它同步到输入框上方，折叠时仍能看到当前回合和最近状态。模型漏写标准标题时会标出前次状态。开场记作第 1 回合，纯 OOC、命令和中断的生成不会消耗回合。
+每个剧情回复的结尾保留一个 Markdown 状态栏。织幕把它同步到输入框上方，折叠时仍能看到当前回合和最近状态。模型漏写标准标题时标记“状态待补”，有前次状态则显示前次。明确 IC 开场不依赖状态栏；若没有明确标记而出现疑似剧情，可在确认真实开场后点“确认已开场”，不会重新生成。开场记作第 1 回合，纯 OOC、命令和中断的生成不会消耗回合。
 
-约每 10 个剧情回合提醒模型合并一次 `OOC：剧情记忆检查点`，重要转折可提前。没有检测到检查点时会继续提醒。模型可能漏写或误记，关键修订可用 `/loom note` 固定。
+约每 10 个剧情回合提醒模型合并一次 `OOC：剧情记忆检查点`，重要转折可提前。没有检测到检查点时会继续提醒。模型可能漏写或误记，关键事实用 `/loom note` 固定；持久调整使用 `OOC：修订：内容` 或 `OOC：偏好：内容`。普通 OOC 问答不会挤占固定设定。原本混合的旧存档记录保留为待核对资料。
 
 ## 命令
 
@@ -77,6 +81,7 @@ IC：我把信封翻过来，看背面有没有落款。
 | `/loom demo` | 体验内置原创角色卡 |
 | `/loom status` | 查看当前阶段、回合、状态和记忆位置 |
 | `/loom note 款项已结清` | 固定一条本局事实，不当作角色台词 |
+| `/loom accept-opening` | 仅当待判定的回复确已开场时，手动确认，不调用模型 |
 | `/loom pause` · `/loom resume` | 暂停或恢复，保持当前停点 |
 | `/loom save` | 在会话中生成可复制的 JSON 进度，Web 面板可直接下载 |
 | `/loom off` | 退出本局，解除此会话的扮演规则和工具限制 |

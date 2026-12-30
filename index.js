@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { MAX_INPUT, decode64 } from './lib/read.js'
 import { importGame } from './lib/card.js'
 import { RULES, contextFor } from './lib/prompt.js'
-import { ASK, HELP, NOTE, PAUSE, RESUME, OFF, projection, textOf, snapshot } from './lib/session.js'
+import { ASK, HELP, NOTE, PAUSE, RESUME, OFF, ACCEPT_OPENING, projection, textOf, snapshot, recordsOf } from './lib/session.js'
 
 export const name = 'storyloom'
 export const inject = ['agents', 'commands', 'sessionProjections', 'systemPrompt', 'tools', 'storageDomain', 'attachments']
@@ -45,11 +45,13 @@ function upload(raw) {
 }
 
 function describe(s, game) {
-  const panel = s.panel || game.resume?.state?.panel
+  const panel = s.panel
+  const records = recordsOf(game, s)
   const label = s.paused ? '已暂停' : s.phase === 'play' ? '剧情中' : '等待建档'
   return ['OOC：' + onlyText(game.card.name) + ' · ' + label + ' · 第 ' + s.turn + ' 回合',
-    '世界书 ' + game.lore.length + ' 条 · 最近检查点 ' + s.merged + ' · 已固定 ' + s.anchors.length + ' 项',
-    s.stale ? '上一答没有标准状态栏，以下为上次状态。' : '',
+    '世界书 ' + game.lore.length + ' 条 · 最近检查点 ' + s.merged + ' · 已固定 ' + records.fixed.length + ' 项 · OOC 修订 ' + records.adjustments.length + ' 项 · 旧记录待核对 ' + records.legacy.length + ' 项',
+    s.stale ? (panel ? '状态待补：以下为上次有效状态。' : '状态待补（尚无可显示的状态栏）。') : '',
+    s.openingCandidate ? '有待判定的开场。仅在确已开场时输入 /loom accept-opening，无需重新生成。' : '',
     typeof panel === 'string' ? panel : ''].filter(Boolean).join('\n')
 }
 
@@ -159,14 +161,19 @@ export async function apply(ctx) {
       const value = game.resume?.checkpoint?.last_merged_turn
       const merged = Number.isSafeInteger(value) && value >= 0 && value <= turn ? value : 0
       if (!game.resume) ask(agent, commandId)
-      const restored = game.resume?.state?.panel
+      const restored = typeof game.resume?.state?.panel === 'string' ? game.resume.state.panel.trim().slice(0, 2400) : ''
+      const needsPanel = game.resume?.state?.stale === true || !restored
       return success(['OOC：织幕已载入 · ' + mode + ' · 第 ' + turn + ' 回合 · 记忆 ' + merged,
         onlyText(game.card.name) + ' · ' + game.card.source + ' · 世界书 ' + game.lore.length + ' 条',
         ...game.notes, game.resume ? '已停在原节点，等待玩家。' : '正在准备问卷。若未自动开始，发送“建档”。',
-        ...(typeof restored === 'string' && restored ? ['恢复状态', restored.slice(0, 2400)] : [])].join('\n'))
+        ...(game.resume ? [needsPanel ? '恢复状态（待补）' : '恢复状态', restored] : [])].join('\n'))
     }
     if (!s.id) return failure('请先用 /loom 附原卡或输入 /loom demo。')
     if (cmd === 'off') return success(OFF)
+    if (cmd === 'accept-opening') {
+      if (s.phase !== 'waiting' || s.paused || !s.openingCandidate) return failure('当前没有可确认的开场，或者本局已暂停。')
+      return success(ACCEPT_OPENING)
+    }
     if (cmd === 'pause') return success(PAUSE)
     if (cmd === 'resume') return success(RESUME)
     if (cmd.startsWith('note ')) {
@@ -186,7 +193,7 @@ export async function apply(ctx) {
 
   ctx.commands.register({
     name: 'loom', description: '织幕 · 导入酒馆角色卡、管理本局与导出进度',
-    input: { hint: '附原卡，或 demo / status / note / pause / resume / save / off', attachments: true },
+    input: { hint: '附原卡，或 demo / status / note / accept-opening / pause / resume / save / off', attachments: true },
     recordInput: false,
     handler: async invocation => {
       const session = invocation.agent.session

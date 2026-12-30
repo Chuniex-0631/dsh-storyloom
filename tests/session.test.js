@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { ASK, NOTE, PAUSE, RESUME, OFF, channels, fold, initial, parseReply, projection, snapshot, view } from '../lib/session.js'
+import { ASK, NOTE, PAUSE, RESUME, OFF, ACCEPT_OPENING, channels, fold, initial, parseReply, projection, snapshot, view } from '../lib/session.js'
 import { contextFor, RULES } from '../lib/prompt.js'
 import { importGame } from '../lib/card.js'
 
@@ -107,9 +107,114 @@ test('portable save retains player and corrections without raw card, secrets or 
   assert.ok(!JSON.stringify(data).includes('原模'))
   const current = importGame([{ name: 'save.json', bytes: Buffer.from(JSON.stringify(data)) }, demo])
   assert.equal(current.resume.player.answers, s.player)
-  assert.ok(current.resume.anchors.includes('不要跳过黄昏。'))
+  assert.ok(current.resume.fixed_facts.includes('不要跳过黄昏。'))
   const restored = cmd(initial(), 'OOC：织幕已载入 · 续玩 · 第 1 回合 · 记忆 0\n岑汐\n恢复状态\n黄昏 · 邮局')
   assert.equal(restored.panel, s.panel)
   assert.equal(scene(restored, '继续', current).openings, undefined)
   assert.deepEqual(snapshot(current, restored).recent, data.recent)
+})
+
+test('100 ordinary OOC turns cannot evict fixed facts or become durable adjustments', () => {
+  let s = playing()
+  const facts = Array.from({ length: 24 }, (_, i) => '固定事实 ' + i)
+  for (const fact of facts) s = cmd(s, NOTE + fact)
+  for (let i = 0; i < 100; i++) s = exchange(s, 'OOC：邮戳是什么？' + i, 'OOC：答复。')
+  assert.equal(s.turn, 1)
+  assert.equal(s.panel, '黄昏 · 邮局')
+  assert.deepEqual(scene(s, '继续').fixedFacts, facts)
+  assert.deepEqual(scene(s, '继续').corrections, [])
+  assert.deepEqual(scene(s, '继续').lore, [])
+  assert.deepEqual(snapshot(game, s).fixed_facts, facts)
+  assert.deepEqual(snapshot(game, s).ooc_adjustments, [])
+  assert.ok(!JSON.stringify(snapshot(game, s)).includes('邮戳是什么'))
+})
+
+test('explicit adjustments persist separately, including during pause, not on interrupted turns', () => {
+  let s = cmd(playing(), NOTE + '信属于小林')
+  s = exchange(s, 'OOC：偏好：对话简短', 'OOC：好。')
+  s = cmd(s, PAUSE)
+  s = exchange(s, 'OOC：修订：时间仍是黄昏', 'OOC：已调整。')
+  assert.deepEqual(exchange(s, 'OOC：修订：时间是清晨', 'OOC：已调整。', 'cancelled'), s)
+  s = exchange(s, 'OOC：是不是需要把时间改成清晨？', 'OOC：不需要。')
+  const saved = snapshot(game, s)
+  assert.deepEqual(saved.fixed_facts, ['信属于小林'])
+  assert.deepEqual(saved.ooc_adjustments, ['偏好：对话简短', '修订：时间仍是黄昏'])
+  assert.equal(saved.branch.turn, 1)
+  assert.equal(saved.paused, true)
+})
+
+test('legacy saves preserve mixed anchors separately rather than trusting their contents', () => {
+  const saved = { ...snapshot(game, playing()), anchors: ['约定黄昏出门', '邮戳是什么意思？'],
+    fixed_facts: ['门未开'], ooc_adjustments: ['偏好：慢节奏'] }
+  const { fixed_facts, ooc_adjustments, ...oldOnly } = saved
+  const legacy = importGame([demo, { name: 'v1.0.0.json', bytes: Buffer.from(JSON.stringify(oldOnly)) }])
+  const legacySnapshot = snapshot(legacy, initial())
+  assert.deepEqual(legacySnapshot.anchors, saved.anchors)
+  assert.deepEqual(legacySnapshot.fixed_facts, [])
+  assert.deepEqual(legacySnapshot.ooc_adjustments, [])
+  const current = importGame([demo, { name: 'old.json', bytes: Buffer.from(JSON.stringify(saved)) }])
+  let s = cmd(initial(), 'OOC：织幕已载入 · 续玩 · 第 1 回合 · 记忆 0\n岑汐\n恢复状态\n黄昏 · 邮局')
+  s = exchange(s, 'OOC：问一句', 'OOC：回答')
+  s = cmd(s, NOTE + '门未开')
+  s = cmd(s, NOTE + '信未拆')
+  const context = scene(s, '继续', current)
+  assert.deepEqual(context.legacyUnreviewed, saved.anchors)
+  assert.deepEqual(context.fixedFacts, ['门未开', '信未拆'])
+  assert.deepEqual(context.corrections, saved.ooc_adjustments)
+  const data = snapshot(current, s)
+  assert.deepEqual(data.anchors, saved.anchors)
+  assert.deepEqual(data.fixed_facts, context.fixedFacts)
+  assert.deepEqual(data.ooc_adjustments, context.corrections)
+  assert.throws(() => importGame([demo, { name: 'invalid.json', bytes: Buffer.from(JSON.stringify({ ...saved, fixed_facts: ['门', {}] })) }]), /格式无效/)
+})
+
+test('clear confirmations open without a panel; stale clears after next real panel', () => {
+  for (const reply of ['OOC：称呼已确认。\nIC：窗外起风。', 'OOC：已确认。\n---\n窗外起风。', 'OOC：好的，设定已确认。\n---\n窗外起风。']) {
+    const s = exchange(waiting(), '小林，寄信', reply)
+    assert.equal(s.phase, 'play')
+    assert.equal(s.turn, 1)
+    assert.equal(s.stale, true)
+    assert.equal(s.panel, '')
+    assert.equal(view(s).canAcceptOpening, false)
+    assert.equal(scene(s, '开门').openings, undefined)
+    assert.deepEqual(snapshot(game, s).state, { panel: '', stale: true })
+    const next = exchange(s, '开门', '窗框响了。\n**状态栏**\n黄昏')
+    assert.equal(next.turn, 2)
+    assert.equal(next.stale, false)
+    assert.equal(next.panel, '黄昏')
+  }
+})
+
+test('clarifications do not become opening, ambiguous opening can be accepted exactly once', () => {
+  let s = waiting()
+  s = exchange(s, '小林', 'OOC：你要寄什么？\n---\n请补充来意。')
+  assert.equal(s.turn, 0)
+  assert.equal(view(s).canAcceptOpening, false)
+  const further = exchange(s, '寄信', 'OOC：请补充称呼。\n---\n选填表\n**状态栏**\n未开场')
+  assert.equal(further.turn, 0)
+  assert.equal(view(further).canAcceptOpening, false)
+  const answer = 'OOC：小林。\n---\n灯下站着一个人。'
+  assert.deepEqual(exchange(s, '寄信', answer, 'cancelled'), s)
+  s = exchange(s, '寄信', answer)
+  assert.equal(s.turn, 0)
+  assert.equal(view(s).canAcceptOpening, true)
+  assert.equal(view(cmd(s, PAUSE)).canAcceptOpening, false)
+  assert.equal(cmd(cmd(s, PAUSE), ACCEPT_OPENING).turn, 0)
+  const done = cmd(s, ACCEPT_OPENING)
+  assert.equal(done.turn, 1)
+  assert.equal(done.phase, 'play')
+  assert.equal(done.stale, true)
+  assert.equal(done.recent.length, 1)
+  assert.equal(done.recent[0].text, '灯下站着一个人。')
+  assert.equal(cmd(done, ACCEPT_OPENING).turn, 1)
+  assert.equal(view(done).canAcceptOpening, false)
+})
+
+test('missing and stale restored panels remain stale through export and resume', () => {
+  for (const tail of ['恢复状态（待补）', '恢复状态（待补）\n上次有效状态']) {
+    const s = cmd(initial(), 'OOC：织幕已载入 · 续玩 · 第 2 回合 · 记忆 0\n岑汐\n' + tail)
+    assert.equal(s.stale, true)
+    assert.equal(snapshot(game, s).state.stale, true)
+  }
+  assert.equal(projection.stateVersion, 2)
 })

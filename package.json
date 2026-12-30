@@ -1,6 +1,6 @@
 {
   "name": "dsh-storyloom",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "织幕 · A session-scoped SillyTavern character card and roleplay plugin for DeepSeek Harness (DSH).",
   "type": "module",
   "main": "./index.js",
