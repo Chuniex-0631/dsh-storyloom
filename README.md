@@ -6,6 +6,7 @@
 <p align="center"><strong>在 DeepSeek Harness 的对话中读卡、建档、扮演和续玩。</strong></p>
 <p align="center">
   <img alt="DSH Web" src="https://img.shields.io/badge/DSH_Web-0.4.0--rc.2-154754?style=flat-square">
+  <img alt="Windows Desktop tested" src="https://img.shields.io/badge/Windows_Desktop-0.4.0--rc.2_tested-1c7669?style=flat-square">
   <a href="https://github.com/Chuniex-0631/dsh-storyloom/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Chuniex-0631/dsh-storyloom?label=Storyloom&amp;color=1c7669&amp;style=flat-square"></a>
   <a href="https://github.com/Chuniex-0631/dsh-storyloom/actions/workflows/check.yml"><img alt="GitHub Actions" src="https://img.shields.io/github/actions/workflow/status/Chuniex-0631/dsh-storyloom/check.yml?branch=main&amp;label=Tests&amp;style=flat-square"></a>
   <img alt="Cards" src="https://img.shields.io/badge/Cards-JSON_%C2%B7_PNG_%C2%B7_CHARX-bc7440?style=flat-square">
@@ -29,7 +30,7 @@
 
 ### Windows 桌面端
 
-桌面端使用独立的 desktop profile。推荐在 DSH Desktop 的插件页添加发行版 tgz 的本地绝对路径，启用后重启。**本版已通过实际 Web 宿主验证，Windows 桌面实机待验收。** 详细安装、升级和验收步骤见 [Windows 桌面端指南](docs/WINDOWS.md)。
+桌面端使用独立的 desktop profile。推荐在 DSH Desktop 的插件页添加发行版 tgz 的本地绝对路径，启用后重启。**v1.0.1 已通过 DSH 0.4.0-rc.2 Web 宿主自动测试及同版本 Windows Desktop 用户实机验收（2026-12-31）。** 其他桌面系统和宿主版本尚未验证。 详细安装、升级和验收步骤见 [Windows 桌面端指南](docs/WINDOWS.md)。
 
 ### Web 安装正式版
 
